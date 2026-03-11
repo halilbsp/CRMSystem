@@ -13,10 +13,7 @@ public class ApplicationDbContext
     }
 
     public IMongoCollection<Customer> Customers => _database.GetCollection<Customer>("Customers");
-    
     public IMongoCollection<Lead> Leads => _database.GetCollection<Lead>("Leads");
-    
     public IMongoCollection<Deal> Deals => _database.GetCollection<Deal>("Deals");
-    
     public IMongoCollection<CrmTask> Tasks => _database.GetCollection<CrmTask>("Tasks");
 }
