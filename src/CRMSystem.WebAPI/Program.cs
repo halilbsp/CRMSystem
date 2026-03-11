@@ -1,3 +1,4 @@
+using CRMSystem.Application;
 using CRMSystem.Infrastructure;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
@@ -12,7 +13,8 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-// Clean Architecture: Infrastructure katmanındaki servisleri (MongoDB vb.) DI container'a ekliyoruz 🧩
+// Clean Architecture: Katmanları DI container'a ekliyoruz 🧩
+builder.Services.AddApplicationServices();
 builder.Services.AddInfrastructureServices(builder.Configuration);
 
 var app = builder.Build();
