@@ -16,4 +16,7 @@ public class ApplicationDbContext
     public IMongoCollection<Lead> Leads => _database.GetCollection<Lead>("Leads");
     public IMongoCollection<Deal> Deals => _database.GetCollection<Deal>("Deals");
     public IMongoCollection<CrmTask> Tasks => _database.GetCollection<CrmTask>("Tasks");
+    
+    // Sisteme giriş yapacak kullanıcıların (Personellerin) koleksiyonu
+    public IMongoCollection<AppUser> Users => _database.GetCollection<AppUser>("Users");
 }
