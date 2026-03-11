@@ -1,9 +1,13 @@
+using System.Text;
 using CRMSystem.Application.Interfaces;
+using CRMSystem.Infrastructure.Authentication;
 using CRMSystem.Infrastructure.Persistence;
 using CRMSystem.Infrastructure.Persistence.Contexts;
 using CRMSystem.Infrastructure.Persistence.Repositories;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.IdentityModel.Tokens;
 using MongoDB.Driver;
 
 namespace CRMSystem.Infrastructure;
@@ -12,17 +16,15 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddInfrastructureServices(this IServiceCollection services, IConfiguration configuration)
     {
-        // Options Pattern ile ayarları bağlıyoruz
+        // 1. MONGODB AYARLARI
         services.Configure<MongoDbSettings>(configuration.GetSection("MongoDbSettings"));
 
-        // MongoClient'ı Singleton olarak kaydediyoruz
         services.AddSingleton<IMongoClient>(sp =>
         {
             var settings = configuration.GetSection("MongoDbSettings").Get<MongoDbSettings>();
             return new MongoClient(settings!.ConnectionString);
         });
 
-        // IMongoDatabase'i Scoped olarak kaydediyoruz
         services.AddScoped(sp =>
         {
             var client = sp.GetRequiredService<IMongoClient>();
@@ -30,11 +32,31 @@ public static class DependencyInjection
             return client.GetDatabase(settings!.DatabaseName);
         });
 
-        // ApplicationDbContext'i Scoped olarak kaydediyoruz
         services.AddScoped<ApplicationDbContext>();
-
-        // Repository Pattern DI Kaydı (Generic tipler typeof ile kaydedilir)
         services.AddScoped(typeof(IGenericRepository<>), typeof(MongoRepository<>));
+
+        // 2. JWT AUTHENTICATION AYARLARI 🔐
+        var jwtSettings = new JwtSettings();
+        configuration.Bind("JwtSettings", jwtSettings);
+        services.AddSingleton(jwtSettings);
+
+        services.Configure<JwtSettings>(configuration.GetSection("JwtSettings"));
+        services.AddScoped<IJwtProvider, JwtProvider>();
+
+        services.AddAuthentication(defaultScheme: JwtBearerDefaults.AuthenticationScheme)
+            .AddJwtBearer(options =>
+            {
+                options.TokenValidationParameters = new TokenValidationParameters
+                {
+                    ValidateIssuer = true,
+                    ValidateAudience = true,
+                    ValidateLifetime = true,
+                    ValidateIssuerSigningKey = true,
+                    ValidIssuer = jwtSettings.Issuer,
+                    ValidAudience = jwtSettings.Audience,
+                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSettings.Secret))
+                };
+            });
 
         return services;
     }

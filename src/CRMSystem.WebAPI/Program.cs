@@ -28,6 +28,8 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+// ÇOK ÖNEMLİ: Kimlik Doğrulama, Yetkilendirmeden önce çalışmalıdır! 🚨
+app.UseAuthentication(); 
 app.UseAuthorization();
 
 app.MapControllers();
