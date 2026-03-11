@@ -4,6 +4,7 @@ using CRMSystem.Infrastructure.Authentication;
 using CRMSystem.Infrastructure.Persistence;
 using CRMSystem.Infrastructure.Persistence.Contexts;
 using CRMSystem.Infrastructure.Persistence.Repositories;
+using CRMSystem.Infrastructure.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -35,7 +36,7 @@ public static class DependencyInjection
         services.AddScoped<ApplicationDbContext>();
         services.AddScoped(typeof(IGenericRepository<>), typeof(MongoRepository<>));
 
-        // 2. JWT AUTHENTICATION AYARLARI 🔐
+        // 2. JWT AUTHENTICATION AYARLARI
         var jwtSettings = new JwtSettings();
         configuration.Bind("JwtSettings", jwtSettings);
         services.AddSingleton(jwtSettings);
@@ -57,6 +58,9 @@ public static class DependencyInjection
                     IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSettings.Secret))
                 };
             });
+
+        // 3. YARDIMCI SERVİSLER (SERVICES) 🧩
+        services.AddTransient<IEmailService, EmailService>();
 
         return services;
     }
