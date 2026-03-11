@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CRMSystem.Application/CRMSystem.Application.csproj" />
+    <Project Path="src/CRMSystem.Domain/CRMSystem.Domain.csproj" />
+    <Project Path="src/CRMSystem.Infrastructure/CRMSystem.Infrastructure.csproj" />
+    <Project Path="src/CRMSystem.WebAPI/CRMSystem.WebAPI.csproj" />
+  </Folder>
+</Solution>
