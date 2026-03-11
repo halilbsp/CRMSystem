@@ -10,6 +10,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
 using MongoDB.Driver;
+using StackExchange.Redis;
 
 namespace CRMSystem.Infrastructure;
 
@@ -59,8 +60,17 @@ public static class DependencyInjection
                 };
             });
 
-        // 3. YARDIMCI SERVİSLER (SERVICES) 🧩
+        // 3. YARDIMCI SERVİSLER (SERVICES)
         services.AddTransient<IEmailService, EmailService>();
+
+        // 4. REDIS CACHE AYARLARI 🚀
+        var redisConnectionString = configuration.GetSection("RedisSettings:ConnectionString").Value;
+        
+        // ConnectionMultiplexer Singleton olarak kaydedilir (Best Practice)
+        services.AddSingleton<IConnectionMultiplexer>(sp => 
+            ConnectionMultiplexer.Connect(redisConnectionString!));
+
+        services.AddScoped<ICacheService, RedisCacheService>();
 
         return services;
     }
