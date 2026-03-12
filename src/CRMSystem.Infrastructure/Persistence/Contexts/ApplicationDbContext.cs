@@ -17,7 +17,8 @@ public class ApplicationDbContext
     public IMongoCollection<Deal> Deals => _database.GetCollection<Deal>("Deals");
     public IMongoCollection<CrmTask> Tasks => _database.GetCollection<CrmTask>("Tasks");
     public IMongoCollection<AppUser> Users => _database.GetCollection<AppUser>("Users");
-    
-    // Sistem hareketlerini tutacağımız koleksiyon
     public IMongoCollection<ActivityLog> ActivityLogs => _database.GetCollection<ActivityLog>("ActivityLogs");
+    
+    // Bildirimleri tutacağımız koleksiyon
+    public IMongoCollection<Notification> Notifications => _database.GetCollection<Notification>("Notifications");
 }

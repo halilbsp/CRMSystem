@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq.Expressions;
 using System.Threading.Tasks;
 using CRMSystem.Application.Interfaces;
 using CRMSystem.Domain.Common;
@@ -13,20 +14,25 @@ public class MongoRepository<T> : IGenericRepository<T> where T : BaseEntity
 
     public MongoRepository(IMongoDatabase database)
     {
-        // Türün adına göre (Örn: Customer -> Customers) koleksiyonu dinamik olarak seçiyoruz
         _collection = database.GetCollection<T>(typeof(T).Name + "s");
     }
 
     public async Task<T> GetByIdAsync(Guid id)
     {
-        // Sadece silinmemiş olanları getir
         return await _collection.Find(x => x.Id == id && !x.IsDeleted).FirstOrDefaultAsync();
     }
 
     public async Task<IReadOnlyList<T>> GetAllAsync()
     {
-        // Sadece silinmemiş olanları listele
         return await _collection.Find(x => !x.IsDeleted).ToListAsync();
+    }
+
+    // YENİ EKLENEN FİLTRELEME METODU 🔍
+    public async Task<IReadOnlyList<T>> FindAsync(Expression<Func<T, bool>> predicate)
+    {
+        // Hem kullanıcının filtresini (predicate) hem de IsDeleted=false kuralını birleştiriyoruz
+        var filter = Builders<T>.Filter.Where(predicate) & Builders<T>.Filter.Eq(x => x.IsDeleted, false);
+        return await _collection.Find(filter).ToListAsync();
     }
 
     public async Task<T> AddAsync(T entity)
@@ -43,13 +49,11 @@ public class MongoRepository<T> : IGenericRepository<T> where T : BaseEntity
 
     public async Task DeleteAsync(Guid id)
     {
-        // Hard delete (Fiziksel silme)
         await _collection.DeleteOneAsync(x => x.Id == id);
     }
 
     public async Task SoftDeleteAsync(Guid id, string deletedBy)
     {
-        // Soft delete (Mantıksal silme - Güncelleme işlemi)
         var update = Builders<T>.Update
             .Set(x => x.IsDeleted, true)
             .Set(x => x.DeletedAt, DateTime.UtcNow)
