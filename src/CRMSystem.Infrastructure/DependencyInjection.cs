@@ -5,6 +5,10 @@ using CRMSystem.Infrastructure.Persistence;
 using CRMSystem.Infrastructure.Persistence.Contexts;
 using CRMSystem.Infrastructure.Persistence.Repositories;
 using CRMSystem.Infrastructure.Services;
+using Hangfire;
+using Hangfire.Mongo;
+using Hangfire.Mongo.Migration.Strategies;
+using Hangfire.Mongo.Migration.Strategies.Backup;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -63,14 +67,35 @@ public static class DependencyInjection
         // 3. YARDIMCI SERVİSLER (SERVICES)
         services.AddTransient<IEmailService, EmailService>();
 
-        // 4. REDIS CACHE AYARLARI 🚀
+        // 4. REDIS CACHE AYARLARI
         var redisConnectionString = configuration.GetSection("RedisSettings:ConnectionString").Value;
-        
-        // ConnectionMultiplexer Singleton olarak kaydedilir (Best Practice)
-        services.AddSingleton<IConnectionMultiplexer>(sp => 
-            ConnectionMultiplexer.Connect(redisConnectionString!));
-
+        services.AddSingleton<IConnectionMultiplexer>(sp => ConnectionMultiplexer.Connect(redisConnectionString!));
         services.AddScoped<ICacheService, RedisCacheService>();
+
+        // 5. HANGFIRE AYARLARI (MongoDB Depolamasi ile) 🕒
+        var mongoDbSettings = configuration.GetSection("MongoDbSettings").Get<MongoDbSettings>();
+        var migrationOptions = new MongoMigrationOptions
+        {
+            MigrationStrategy = new MigrateMongoMigrationStrategy(),
+            BackupStrategy = new CollectionMongoBackupStrategy()
+        };
+        var storageOptions = new MongoStorageOptions
+        {
+            MigrationOptions = migrationOptions,
+            Prefix = "hangfire.mongo",
+            CheckConnection = true
+        };
+
+        services.AddHangfire(config =>
+        {
+            config.SetDataCompatibilityLevel(CompatibilityLevel.Version_180);
+            config.UseSimpleAssemblyNameTypeSerializer();
+            config.UseRecommendedSerializerSettings();
+            config.UseMongoStorage(mongoDbSettings!.ConnectionString, mongoDbSettings.DatabaseName, storageOptions);
+        });
+
+        services.AddHangfireServer(); // Arka plan islerini isleyecek sunucuyu baslatir
+        services.AddScoped<IBackgroundJobService, HangfireJobService>();
 
         return services;
     }

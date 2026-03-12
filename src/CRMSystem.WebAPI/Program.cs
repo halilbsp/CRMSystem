@@ -4,6 +4,7 @@ using CRMSystem.Infrastructure;
 using CRMSystem.WebAPI.Hubs;
 using CRMSystem.WebAPI.Middlewares;
 using CRMSystem.WebAPI.Services;
+using Hangfire;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -33,7 +34,7 @@ try
     builder.Services.AddHttpContextAccessor();
     builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
     builder.Services.AddScoped<INotificationService, SignalRNotificationService>();
-    builder.Services.AddSignalR(); // SignalR Altyapisini Ekler
+    builder.Services.AddSignalR(); 
 
     builder.Services.AddEndpointsApiExplorer();
     builder.Services.AddSwaggerGen();
@@ -59,6 +60,9 @@ try
     // Auth Middleware
     app.UseAuthentication(); 
     app.UseAuthorization();
+
+    // Hangfire Dashboard (Panel) Arayüzü: /hangfire adresinden erisilebilir
+    app.UseHangfireDashboard("/hangfire");
 
     app.MapControllers();
     
