@@ -66,13 +66,14 @@ public static class DependencyInjection
 
         // 3. YARDIMCI SERVİSLER (SERVICES)
         services.AddTransient<IEmailService, EmailService>();
+        services.AddScoped<IActivityLogService, ActivityLogService>(); // ActivityLog servisi eklendi 🧩
 
         // 4. REDIS CACHE AYARLARI
         var redisConnectionString = configuration.GetSection("RedisSettings:ConnectionString").Value;
         services.AddSingleton<IConnectionMultiplexer>(sp => ConnectionMultiplexer.Connect(redisConnectionString!));
         services.AddScoped<ICacheService, RedisCacheService>();
 
-        // 5. HANGFIRE AYARLARI (MongoDB Depolamasi ile) 🕒
+        // 5. HANGFIRE AYARLARI
         var mongoDbSettings = configuration.GetSection("MongoDbSettings").Get<MongoDbSettings>();
         var migrationOptions = new MongoMigrationOptions
         {
@@ -94,7 +95,7 @@ public static class DependencyInjection
             config.UseMongoStorage(mongoDbSettings!.ConnectionString, mongoDbSettings.DatabaseName, storageOptions);
         });
 
-        services.AddHangfireServer(); // Arka plan islerini isleyecek sunucuyu baslatir
+        services.AddHangfireServer();
         services.AddScoped<IBackgroundJobService, HangfireJobService>();
 
         return services;
