@@ -8,9 +8,8 @@ import { AuthResponse, LoginRequest } from '../models/auth.model';
 })
 export class AuthService {
   private http = inject(HttpClient);
-  private apiUrl = '/api/auth'; // Proxy sayesinde doğrudan /api yazabiliyoruz! 😎
+  private apiUrl = '/api/auth';
 
-  // Uygulama genelinde kullanıcının giriş yapıp yapmadığını dinlemek için BehaviorSubject kullanıyoruz
   private currentUserSubject = new BehaviorSubject<AuthResponse | null>(this.getUserFromStorage());
   public currentUser$ = this.currentUserSubject.asObservable();
 
@@ -23,7 +22,6 @@ export class AuthService {
   login(credentials: LoginRequest): Observable<AuthResponse> {
     return this.http.post<AuthResponse>(`${this.apiUrl}/login`, credentials).pipe(
       tap(response => {
-        // Başarılı girişte token'ı sakla ve sistemi haberdar et 🛡️
         localStorage.setItem('currentUser', JSON.stringify(response));
         this.currentUserSubject.next(response);
       })
