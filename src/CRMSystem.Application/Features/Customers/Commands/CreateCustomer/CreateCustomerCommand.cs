@@ -1,14 +1,11 @@
-using System;
-using CRMSystem.Application.Messaging;
+using MediatR;
 
 namespace CRMSystem.Application.Features.Customers.Commands.CreateCustomer;
 
-// Geriye oluşturulan müşterinin ID'sini (Guid) döndürecek
-public class CreateCustomerCommand : ICommand<Guid>
+public class CreateCustomerCommand : IRequest<string>
 {
-    public string FirstName { get; set; } = string.Empty;
-    public string LastName { get; set; } = string.Empty;
-    public string Email { get; set; } = string.Empty;
-    public string Phone { get; set; } = string.Empty;
+    public string Name { get; set; } = string.Empty;
     public string Company { get; set; } = string.Empty;
+    public string Email { get; set; } = string.Empty;
+    public string Status { get; set; } = "Aktif";
 }

@@ -1,8 +1,7 @@
 <div class="login-container">
   <mat-card class="login-card">
     <mat-card-header>
-      <mat-card-title>B2B SaaS ERP</mat-card-title>
-      <mat-card-subtitle>Sisteme Giriş Yapın</mat-card-subtitle>
+      <mat-card-title>Pulsea</mat-card-title> <mat-card-subtitle>Sisteme Giriş Yapın</mat-card-subtitle>
     </mat-card-header>
 
     <mat-card-content>
@@ -10,23 +9,27 @@
         
         <mat-form-field appearance="outline" class="full-width">
           <mat-label>E-posta Adresi</mat-label>
-          <input matInput formControlName="email" type="email" placeholder="ornek@sirket.com">
+          <input matInput type="email" formControlName="email" placeholder="admin@pulsea.com">
+          <mat-icon matSuffix>email</mat-icon>
           <mat-error *ngIf="loginForm.get('email')?.hasError('required')">E-posta zorunludur.</mat-error>
           <mat-error *ngIf="loginForm.get('email')?.hasError('email')">Geçerli bir e-posta giriniz.</mat-error>
         </mat-form-field>
 
         <mat-form-field appearance="outline" class="full-width">
           <mat-label>Şifre</mat-label>
-          <input matInput formControlName="passwordHash" type="password">
-          <mat-error *ngIf="loginForm.get('passwordHash')?.hasError('required')">Şifre zorunludur.</mat-error>
-          <mat-error *ngIf="loginForm.get('passwordHash')?.hasError('minlength')">Şifre en az 6 karakter olmalıdır.</mat-error>
+          <input matInput type="password" formControlName="password" placeholder="******">
+          <mat-icon matSuffix>lock</mat-icon>
+          <mat-error *ngIf="loginForm.get('password')?.hasError('required')">Şifre zorunludur.</mat-error>
+          <mat-error *ngIf="loginForm.get('password')?.hasError('minlength')">Şifre en az 6 karakter olmalıdır.</mat-error>
         </mat-form-field>
 
-        <button mat-flat-button color="primary" type="submit" [disabled]="loginForm.invalid || isLoading" class="full-width submit-btn">
+        <button mat-raised-button color="primary" type="submit" 
+                [disabled]="loginForm.invalid || isLoading" 
+                class="full-width submit-btn">
           <mat-spinner diameter="20" *ngIf="isLoading"></mat-spinner>
           <span *ngIf="!isLoading">Giriş Yap</span>
         </button>
-        
+
       </form>
     </mat-card-content>
   </mat-card>

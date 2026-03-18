@@ -1,8 +1,7 @@
-import { BootstrapContext, bootstrapApplication } from '@angular/platform-browser';
-import { App } from './app/app';
-import { config } from './app/app.config.server';
+import { bootstrapApplication } from '@angular/platform-browser';
+import { AppComponent } from './app/app.component'; // 🔥 YOL DÜZELTİLDİ
+import { config } from './app/app.config.server'; // 🔥 YOL DÜZELTİLDİ
 
-const bootstrap = (context: BootstrapContext) =>
-    bootstrapApplication(App, config, context);
+const bootstrap = () => bootstrapApplication(AppComponent, config);
 
 export default bootstrap;

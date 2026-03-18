@@ -1,0 +1,39 @@
+<h2 mat-dialog-title class="dialog-title">
+  <mat-icon>person_add</mat-icon> Yeni Müşteri Ekle
+</h2>
+
+<mat-dialog-content>
+  <form [formGroup]="customerForm" class="form-container">
+    
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Ad Soyad</mat-label>
+      <input matInput formControlName="name" placeholder="Örn: Ali Yılmaz">
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Şirket</mat-label>
+      <input matInput formControlName="company" placeholder="Örn: Tekno A.Ş.">
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>E-posta</mat-label>
+      <input matInput type="email" formControlName="email" placeholder="Örn: ali@tekno.com">
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Durum</mat-label>
+      <mat-select formControlName="status">
+        <mat-option value="Aktif">Aktif</mat-option>
+        <mat-option value="Pasif">Pasif</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions class="dialog-actions">
+  <button mat-button color="warn" (click)="onCancel()">İptal</button>
+  <button mat-raised-button color="primary" [disabled]="customerForm.invalid" (click)="onSubmit()">
+    Kaydet
+  </button>
+</mat-dialog-actions>

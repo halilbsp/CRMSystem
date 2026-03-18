@@ -1,0 +1,32 @@
+.app-container {
+  height: 100vh;
+}
+
+.sidenav {
+  width: 250px;
+  background: #f8f9fa;
+  border-right: 1px solid #ddd;
+}
+
+.sidenav-header {
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  h2 { margin: 0; font-size: 1.5rem; color: #3f51b5; }
+}
+
+.main-content {
+  display: flex;
+  flex-direction: column;
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.active-link {
+  background: rgba(63, 81, 181, 0.1);
+  color: #3f51b5 !important;
+  font-weight: bold;
+}

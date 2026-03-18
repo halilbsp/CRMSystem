@@ -12,13 +12,9 @@ public class ApplicationDbContext
         _database = database;
     }
 
-    public IMongoCollection<Customer> Customers => _database.GetCollection<Customer>("Customers");
-    public IMongoCollection<Lead> Leads => _database.GetCollection<Lead>("Leads");
-    public IMongoCollection<Deal> Deals => _database.GetCollection<Deal>("Deals");
-    public IMongoCollection<CrmTask> Tasks => _database.GetCollection<CrmTask>("Tasks");
-    public IMongoCollection<AppUser> Users => _database.GetCollection<AppUser>("Users");
-    public IMongoCollection<ActivityLog> ActivityLogs => _database.GetCollection<ActivityLog>("ActivityLogs");
+    // Sistemdeki mevcut tablolarımız
+    public IMongoCollection<User> Users => _database.GetCollection<User>("Users");
     
-    // Bildirimleri tutacağımız koleksiyon
-    public IMongoCollection<Notification> Notifications => _database.GetCollection<Notification>("Notifications");
+    // 🌟 YENİ EKLENEN: Müşteriler Tablosu!
+    public IMongoCollection<Customer> Customers => _database.GetCollection<Customer>("Customers");
 }

@@ -1,49 +1,45 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable, tap } from 'rxjs';
-import { AuthResponse, LoginRequest } from '../models/auth.model';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService {
   private http = inject(HttpClient);
-  private apiUrl = '/api/auth';
-
-  private currentUserSubject = new BehaviorSubject<AuthResponse | null>(this.getUserFromStorage());
+  
+  private currentUserSubject = new BehaviorSubject<any>(null);
   public currentUser$ = this.currentUserSubject.asObservable();
 
-  constructor() {}
+  constructor() {
+    const token = this.getToken(); // 🔄 Metodu burada kullanıyoruz
+    if (token) {
+      this.currentUserSubject.next({ token });
+    }
+  }
 
-  public get currentUserValue(): AuthResponse | null {
+  public get currentUserValue(): any {
     return this.currentUserSubject.value;
   }
 
-  login(credentials: LoginRequest): Observable<AuthResponse> {
-    return this.http.post<AuthResponse>(`${this.apiUrl}/login`, credentials).pipe(
+  // 🌟 GUARD VE INTERCEPTOR İÇİN EKSİK OLAN METOT EKLENDİ!
+  public getToken(): string | null {
+    return localStorage.getItem('token');
+  }
+
+  login(credentials: { email: string; password: string }): Observable<any> {
+    return this.http.post<any>('/api/auth/login', credentials).pipe(
       tap(response => {
-        localStorage.setItem('currentUser', JSON.stringify(response));
-        this.currentUserSubject.next(response);
+        if (response && response.token) {
+          localStorage.setItem('token', response.token);
+          this.currentUserSubject.next(response);
+        }
       })
     );
   }
 
   logout(): void {
-    localStorage.removeItem('currentUser');
+    localStorage.removeItem('token');
     this.currentUserSubject.next(null);
-  }
-
-  private getUserFromStorage(): AuthResponse | null {
-    if (typeof window !== 'undefined' && window.localStorage) {
-      const userStr = localStorage.getItem('currentUser');
-      if (userStr) {
-        return JSON.parse(userStr);
-      }
-    }
-    return null;
-  }
-
-  getToken(): string | null {
-    return this.currentUserValue?.token || null;
   }
 }

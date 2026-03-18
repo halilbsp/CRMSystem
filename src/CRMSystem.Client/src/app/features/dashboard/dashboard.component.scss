@@ -1,0 +1,77 @@
+.dashboard-container {
+  height: 100vh; // Ekranın tamamını kapla
+}
+
+.sidenav {
+  width: 260px;
+  background-color: var(--mat-sys-surface-container-low);
+  border-right: 1px solid var(--mat-sys-outline-variant);
+
+  .sidenav-header {
+    height: 64px;
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    gap: 12px;
+    
+    .logo-icon {
+      color: var(--mat-sys-primary);
+      transform: scale(1.2);
+    }
+    
+    h2 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: bold;
+      color: var(--mat-sys-on-surface);
+    }
+  }
+
+  /* Aktif link stili */
+  .active-link {
+    background-color: var(--mat-sys-secondary-container);
+    color: var(--mat-sys-on-secondary-container);
+    
+    mat-icon {
+      color: var(--mat-sys-primary);
+    }
+  }
+}
+
+.main-content {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--mat-sys-surface-container);
+}
+
+.top-toolbar {
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  z-index: 2;
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.user-menu-btn {
+  display: flex;
+  align-items: center;
+  
+  .user-email {
+    margin: 0 8px;
+    font-size: 14px;
+  }
+}
+
+.content-area {
+  padding: 24px;
+  flex: 1;
+  overflow-y: auto;
+  
+  .welcome-icon {
+    font-size: 40px;
+    width: 40px;
+    height: 40px;
+    color: var(--mat-sys-primary);
+  }
+}

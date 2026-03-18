@@ -1,34 +1,33 @@
-using System;
+using CRMSystem.Application.Interfaces;
+using CRMSystem.Domain.Entities;
+using MediatR;
 using System.Threading;
 using System.Threading.Tasks;
-using CRMSystem.Application.Interfaces;
-using CRMSystem.Application.Messaging;
-using CRMSystem.Domain.Entities;
 
 namespace CRMSystem.Application.Features.Customers.Commands.CreateCustomer;
 
-public class CreateCustomerCommandHandler : ICommandHandler<CreateCustomerCommand, Guid>
+public class CreateCustomerCommandHandler : IRequestHandler<CreateCustomerCommand, string>
 {
-    private readonly IGenericRepository<Customer> _repository;
+    private readonly IGenericRepository<Customer> _customerRepository;
 
-    public CreateCustomerCommandHandler(IGenericRepository<Customer> repository)
+    public CreateCustomerCommandHandler(IGenericRepository<Customer> customerRepository)
     {
-        _repository = repository;
+        _customerRepository = customerRepository;
     }
 
-    public async Task<Guid> Handle(CreateCustomerCommand request, CancellationToken cancellationToken)
+    public async Task<string> Handle(CreateCustomerCommand request, CancellationToken cancellationToken)
     {
+        // 🌟 Eski FirstName, LastName saçmalığını sildik! Artık direkt Pulsea modelimizi kullanıyoruz.
         var customer = new Customer
         {
-            FirstName = request.FirstName,
-            LastName = request.LastName,
+            Name = request.Name,
+            Company = request.Company,
             Email = request.Email,
-            Phone = request.Phone,
-            Company = request.Company
+            Status = request.Status
         };
 
-        await _repository.AddAsync(customer);
+        await _customerRepository.AddAsync(customer);
         
-        return customer.Id;
+        return customer.Id.ToString();
     }
 }

@@ -1,0 +1,32 @@
+<div class="dashboard-container" style="padding: 20px;">
+  <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+    
+    <mat-card style="flex: 1; min-width: 200px; background: #e3f2fd;">
+      <mat-card-header>
+        <mat-card-title>Toplam Müşteri</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <h1 style="font-size: 3rem; margin: 10px 0;">{{ stats.totalCustomers }}</h1>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card style="flex: 1; min-width: 200px; background: #e8f5e9;">
+      <mat-card-header>
+        <mat-card-title>Aktif Müşteriler</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <h1 style="font-size: 3rem; margin: 10px 0; color: green;">{{ stats.activeCustomers }}</h1>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card style="flex: 1; min-width: 200px; background: #fff3e0;">
+      <mat-card-header>
+        <mat-card-title>Pasif Müşteriler</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <h1 style="font-size: 3rem; margin: 10px 0; color: orange;">{{ stats.passiveCustomers }}</h1>
+      </mat-card-content>
+    </mat-card>
+
+  </div>
+</div>
