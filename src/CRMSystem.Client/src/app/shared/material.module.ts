@@ -11,9 +11,15 @@ import { MatListModule } from '@angular/material/list';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
-import { MatDialogModule } from '@angular/material/dialog'; // 🌟 YENİ EKLENDİ
-import { MatSelectModule } from '@angular/material/select'; // 🌟 YENİ EKLENDİ
-
+import { MatDialogModule } from '@angular/material/dialog';
+import { MatSelectModule } from '@angular/material/select';
+import { MatBadgeModule } from '@angular/material/badge';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatAutocompleteModule } from '@angular/material/autocomplete';
+import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatTabsModule } from '@angular/material/tabs';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { MatDividerModule } from '@angular/material/divider';
 const materialModules = [
   MatButtonModule,
   MatInputModule,
@@ -27,8 +33,15 @@ const materialModules = [
   MatMenuModule,
   MatProgressSpinnerModule,
   MatSnackBarModule,
-  MatDialogModule, // 🌟
-  MatSelectModule  // 🌟
+  MatDialogModule,
+  MatSelectModule,
+  MatBadgeModule,
+  MatTooltipModule,
+  MatAutocompleteModule,
+  MatCheckboxModule,
+  MatTabsModule,
+  MatSlideToggleModule,
+  MatDividerModule
 ];
 
 @NgModule({

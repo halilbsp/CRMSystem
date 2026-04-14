@@ -9,6 +9,17 @@ export interface Customer {
   company: string;
   email: string;
   status: string;
+  segment: string;
+}
+
+export interface ActivityLog {
+  id: string;
+  action: string;
+  entityName: string;
+  entityId: string;
+  details: string;
+  userId: string;
+  createdDate: string;
 }
 
 @Injectable({
@@ -19,6 +30,11 @@ export class CustomerService {
   
   // ⚠️ DİKKAT: Terminalinde dotnet run yazdıktan sonra çıkan "Now listening on: https://localhost:XXXX" adresindeki port numarasını buraya yazmalısın!
   private apiUrl = 'http://localhost:5200/api/customers'; 
+  private activitiesUrl = 'http://localhost:5200/api/activities';
+
+  getRecentActivities(count: number = 5): Observable<ActivityLog[]> {
+    return this.http.get<ActivityLog[]>(`${this.activitiesUrl}/recent?count=${count}`);
+  }
 
   getCustomers(): Observable<Customer[]> {
     return this.http.get<Customer[]>(this.apiUrl);
@@ -39,4 +55,11 @@ export class CustomerService {
   getCustomerStats(): Observable<any> {
     return this.http.get(`${this.apiUrl}/stats`);
   }
+
+  getStats(): Observable<any> { return this.http.get(`${this.apiUrl}/stats`); }
+  getContactByLabelChartData(): Observable<any> { return this.http.get(`${this.apiUrl}/contact-by-label`); }
+  getDealsByPipelineChartData(): Observable<any> { return this.http.get(`${this.apiUrl}/deals-by-pipeline`); }
+  getTrends(): Observable<any> { return this.http.get(`${this.apiUrl}/trends`); }
+  getSegmentationChartData(): Observable<any> { return this.http.get(`${this.apiUrl}/segmentation`); }
+  
 }

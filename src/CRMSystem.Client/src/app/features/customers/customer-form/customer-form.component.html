@@ -1,39 +1,64 @@
-<h2 mat-dialog-title class="dialog-title">
-  <mat-icon>person_add</mat-icon> Yeni Müşteri Ekle
-</h2>
+<div class="dialog-header">
+  <h2 mat-dialog-title>
+    <mat-icon>{{ data ? 'edit_square' : 'person_add' }}</mat-icon>
+    {{ data ? 'Müşteriyi Düzenle' : 'Yeni Müşteri Ekle' }}
+  </h2>
+  <button mat-icon-button (click)="onCancel()" class="close-btn" tabindex="-1">
+    <mat-icon>close</mat-icon>
+  </button>
+</div>
 
-<mat-dialog-content>
-  <form [formGroup]="customerForm" class="form-container">
+<mat-dialog-content class="dialog-content">
+  <form [formGroup]="customerForm" class="form-container" (ngSubmit)="onSubmit()">
     
     <mat-form-field appearance="outline" class="full-width">
       <mat-label>Ad Soyad</mat-label>
-      <input matInput formControlName="name" placeholder="Örn: Ali Yılmaz">
+      <input matInput formControlName="name" placeholder="Örn: Ali Yılmaz" cdkFocusInitial>
+      <mat-icon matPrefix>person</mat-icon>
+      <mat-error *ngIf="customerForm.get('name')?.hasError('required')">Ad Soyad girmek zorunludur.</mat-error>
     </mat-form-field>
 
     <mat-form-field appearance="outline" class="full-width">
-      <mat-label>Şirket</mat-label>
-      <input matInput formControlName="company" placeholder="Örn: Tekno A.Ş.">
+      <mat-label>Firma / Şirket</mat-label>
+      <input matInput formControlName="company" placeholder="Örn: Teknokent Bilişim A.Ş.">
+      <mat-icon matPrefix>business</mat-icon>
+      <mat-error *ngIf="customerForm.get('company')?.hasError('required')">Firma girmek zorunludur.</mat-error>
     </mat-form-field>
 
     <mat-form-field appearance="outline" class="full-width">
-      <mat-label>E-posta</mat-label>
-      <input matInput type="email" formControlName="email" placeholder="Örn: ali@tekno.com">
+      <mat-label>E-posta Adresi</mat-label>
+      <input matInput type="email" formControlName="email" placeholder="Örn: iletisim@firma.com">
+      <mat-icon matPrefix>mail</mat-icon>
+      <mat-error *ngIf="customerForm.get('email')?.hasError('required')">E-posta adresi zorunludur.</mat-error>
+      <mat-error *ngIf="customerForm.get('email')?.hasError('email')">Geçerli bir e-posta giriniz.</mat-error>
     </mat-form-field>
 
     <mat-form-field appearance="outline" class="full-width">
-      <mat-label>Durum</mat-label>
+      <mat-label>Firma Segmenti</mat-label>
+      <mat-select formControlName="segment">
+        <mat-option value="Kurumsal">Kurumsal Firma</mat-option>
+        <mat-option value="Bireysel">Bireysel / KOBİ</mat-option>
+      </mat-select>
+      <mat-icon matPrefix>domain</mat-icon>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Müşteri Durumu</mat-label>
       <mat-select formControlName="status">
         <mat-option value="Aktif">Aktif</mat-option>
         <mat-option value="Pasif">Pasif</mat-option>
+        <mat-option value="Aday">Aday</mat-option>
       </mat-select>
+      <mat-icon matPrefix>flag</mat-icon>
     </mat-form-field>
 
   </form>
 </mat-dialog-content>
 
 <mat-dialog-actions class="dialog-actions">
-  <button mat-button color="warn" (click)="onCancel()">İptal</button>
-  <button mat-raised-button color="primary" [disabled]="customerForm.invalid" (click)="onSubmit()">
-    Kaydet
+  <button mat-button (click)="onCancel()" class="cancel-btn">İptal Et</button>
+  <button mat-flat-button color="primary" (click)="onSubmit()" [disabled]="customerForm.invalid" class="save-btn">
+    <mat-icon>{{ data ? 'save_as' : 'save' }}</mat-icon>
+    {{ data ? 'Değişiklikleri Kaydet' : 'Sisteme Ekle' }}
   </button>
 </mat-dialog-actions>

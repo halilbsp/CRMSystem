@@ -6,6 +6,15 @@
 # dotenv files
 .env
 
+# Runtime JSON data files (generated at runtime)
+src/CRMSystem.WebAPI/*.json
+!src/CRMSystem.WebAPI/appsettings.json
+!src/CRMSystem.WebAPI/appsettings.*.json
+
+# Angular build output
+src/CRMSystem.Client/dist/
+src/CRMSystem.Client/.angular/
+
 # User-specific files
 *.rsuser
 *.suo

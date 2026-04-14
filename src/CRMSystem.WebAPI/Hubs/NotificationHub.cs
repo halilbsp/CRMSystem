@@ -1,12 +1,10 @@
 using System;
 using System.Threading.Tasks;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Logging;
 
 namespace CRMSystem.WebAPI.Hubs;
 
-[Authorize]
 public class NotificationHub : Hub
 {
     private readonly ILogger<NotificationHub> _logger;
@@ -18,16 +16,13 @@ public class NotificationHub : Hub
 
     public override async Task OnConnectedAsync()
     {
-        var userId = Context.UserIdentifier ?? "Bilinmeyen Kullanici";
-        _logger.LogInformation("SignalR Baglantisi Kuruldu. ConnectionId: {ConnectionId}, UserId: {UserId}", Context.ConnectionId, userId);
-        
+        _logger.LogInformation("🔔 SignalR Bağlantısı Kuruldu. ConnectionId: {ConnectionId}", Context.ConnectionId);
         await base.OnConnectedAsync();
     }
 
     public override async Task OnDisconnectedAsync(Exception? exception)
     {
-        _logger.LogInformation("SignalR Baglantisi Koptu. ConnectionId: {ConnectionId}", Context.ConnectionId);
-        
+        _logger.LogInformation("🔕 SignalR Bağlantısı Koptu. ConnectionId: {ConnectionId}", Context.ConnectionId);
         await base.OnDisconnectedAsync(exception);
     }
 }

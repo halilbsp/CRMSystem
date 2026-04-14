@@ -1,15 +1,15 @@
 using System;
+using System.Collections.Generic;
 using System.IdentityModel.Tokens.Jwt;
+using System.IO;
+using System.Linq;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
-using System.Threading.Tasks;
-using CRMSystem.Domain.Entities;
-using CRMSystem.Infrastructure.Persistence.Contexts;
+using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
-using MongoDB.Driver;
 
 namespace CRMSystem.WebAPI.Controllers;
 
@@ -17,19 +17,35 @@ namespace CRMSystem.WebAPI.Controllers;
 [ApiController]
 public class AuthController : ControllerBase
 {
-    private readonly ApplicationDbContext _context;
     private readonly IConfiguration _configuration;
+    private readonly string _usersFilePath = "users.json";
 
-    public AuthController(ApplicationDbContext context, IConfiguration configuration)
+    public AuthController(IConfiguration configuration)
     {
-        _context = context;
         _configuration = configuration;
+
+        // Uygulama ilk kez ayağa kalktığında varsayılan admin kullanıcısını oluştur
+        if (!System.IO.File.Exists(_usersFilePath))
+        {
+            var defaultUsers = new List<UserRecord>
+            {
+                new UserRecord
+                {
+                    Id = Guid.NewGuid().ToString(),
+                    Email = "admin@pulsea.com",
+                    PasswordHash = HashPassword("123456"),
+                    Role = "Admin"
+                }
+            };
+
+            var options = new JsonSerializerOptions { WriteIndented = true };
+            System.IO.File.WriteAllText(_usersFilePath, JsonSerializer.Serialize(defaultUsers, options));
+        }
     }
 
     [HttpPost("login")]
-    public async Task<IActionResult> Login([FromBody] LoginDto request)
+    public IActionResult Login([FromBody] LoginDto request)
     {
-        // 🕵️‍♂️ AJAN LOGLARI: Frontend'den gerçekten ne geliyor ekrana yazdırıyoruz!
         Console.WriteLine("\n🚨 --- GİRİŞ DENEMESİ --- 🚨");
         Console.WriteLine($"Gelen E-posta: '{request.Email}'");
         Console.WriteLine($"Gelen Şifre: '{request.Password}'");
@@ -40,22 +56,26 @@ public class AuthController : ControllerBase
             return Unauthorized(new { message = "Bilgiler eksik!" });
         }
 
-        // 1. Kullanıcıyı MongoDB'den e-posta ile buluyoruz 🕵️‍♂️
-        var user = await _context.Users.Find(u => u.Email == request.Email).FirstOrDefaultAsync();
-        
-        if (user == null) 
+        // 1. Kullanıcıları JSON dosyasından oku
+        var json = System.IO.File.ReadAllText(_usersFilePath);
+        var users = JsonSerializer.Deserialize<List<UserRecord>>(json) ?? new List<UserRecord>();
+
+        // 2. E-posta ile kullanıcıyı bul
+        var user = users.FirstOrDefault(u => u.Email == request.Email);
+
+        if (user == null)
         {
-            Console.WriteLine("❌ HATA: Bu e-posta veritabanında (MongoDB) yok!");
+            Console.WriteLine("❌ HATA: Bu e-posta veritabanında yok!");
             return Unauthorized(new { message = "Kullanıcı bulunamadı!" });
         }
 
-        // 2. Gelen şifreyi Hash'leyip veritabanındaki ile karşılaştırıyoruz 🔐
+        // 3. Gelen şifreyi Hash'leyip karşılaştır
         var incomingHash = HashPassword(request.Password);
-        
+
         Console.WriteLine($"DB'deki Hash: {user.PasswordHash}");
         Console.WriteLine($"Üretilen Hash: {incomingHash}");
 
-        if (user.PasswordHash != incomingHash) 
+        if (user.PasswordHash != incomingHash)
         {
             Console.WriteLine("❌ HATA: Şifreler eşleşmedi!");
             return Unauthorized(new { message = "Şifre hatalı!" });
@@ -64,14 +84,13 @@ public class AuthController : ControllerBase
         Console.WriteLine("✅ BAŞARILI: Kapılar açılıyor! Token üretiliyor... 🎟️");
         Console.WriteLine("--------------------------\n");
 
-        // 3. Şifre doğruysa Giriş Bileti (JWT Token) üretiyoruz 🎟️
+        // 4. JWT Token üret ve gönder
         var token = GenerateJwtToken(user.Email, user.Role);
-        
-        // 4. Frontend'e gönderiyoruz 🚀
+
         return Ok(new { token = token, email = user.Email, role = user.Role });
     }
 
-    // DataSeeder'da kullandığımız aynı Hash algoritması
+    // SHA256 ile şifre hashleme
     private static string HashPassword(string password)
     {
         using var sha256 = SHA256.Create();
@@ -80,12 +99,12 @@ public class AuthController : ControllerBase
         return Convert.ToBase64String(hash);
     }
 
-    // JWT Token Üretici Metot
+    // JWT Token üretici
     private string GenerateJwtToken(string email, string role)
     {
         var jwtSettings = _configuration.GetSection("JwtSettings");
         var secret = jwtSettings["Secret"] ?? "BuCokGizliVeUzunBirSifrelemeAnahtaridir12345!";
-        
+
         var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secret));
         var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
 
@@ -113,4 +132,13 @@ public class LoginDto
 {
     public string Email { get; set; } = string.Empty;
     public string Password { get; set; } = string.Empty;
+}
+
+// JSON dosyasındaki kullanıcı kaydı modeli
+public class UserRecord
+{
+    public string Id { get; set; } = string.Empty;
+    public string Email { get; set; } = string.Empty;
+    public string PasswordHash { get; set; } = string.Empty;
+    public string Role { get; set; } = "Admin";
 }

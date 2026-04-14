@@ -8,11 +8,14 @@ import { BehaviorSubject, Observable, tap } from 'rxjs';
 export class AuthService {
   private http = inject(HttpClient);
   
+  // 🌟 DİKKAT: Buradaki port numarasını API'nin çalıştığı porta göre düzelt! (Örn: 5000, 5001, 7123 vb.)
+  private apiUrl = 'http://localhost:5200/api/auth'; 
+
   private currentUserSubject = new BehaviorSubject<any>(null);
   public currentUser$ = this.currentUserSubject.asObservable();
 
   constructor() {
-    const token = this.getToken(); // 🔄 Metodu burada kullanıyoruz
+    const token = this.getToken(); 
     if (token) {
       this.currentUserSubject.next({ token });
     }
@@ -22,13 +25,13 @@ export class AuthService {
     return this.currentUserSubject.value;
   }
 
-  // 🌟 GUARD VE INTERCEPTOR İÇİN EKSİK OLAN METOT EKLENDİ!
   public getToken(): string | null {
     return localStorage.getItem('token');
   }
 
+  // 🌟 GERÇEK API BAĞLANTISI AKTİF EDİLDİ!
   login(credentials: { email: string; password: string }): Observable<any> {
-    return this.http.post<any>('/api/auth/login', credentials).pipe(
+    return this.http.post<any>(`${this.apiUrl}/login`, credentials).pipe(
       tap(response => {
         if (response && response.token) {
           localStorage.setItem('token', response.token);
